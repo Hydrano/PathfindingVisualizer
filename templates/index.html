@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pathfinding Visualizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">Pathfinding Visualizer</h1>
+            <p class="subtitle">Watch how search algorithms find the shortest path through obstacles</p>
+        </header>
+
+        <!-- Controls -->
+        <div class="controls">
+            <!-- Row 1: Algorithm, Maze, Speed, Sound -->
+            <div class="controls-row">
+                <div class="control-group">
+                    <label for="algorithm-select">Algorithm</label>
+                    <select id="algorithm-select">
+                        {% for algo in algorithms %}
+                        <option value="{{ algo.id }}"
+                                data-time="{{ algo.time }}"
+                                data-space="{{ algo.space }}"
+                                data-description="{{ algo.description }}">
+                            {{ algo.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="maze-select">Maze Type</label>
+                    <select id="maze-select">
+                        {% for maze in mazes %}
+                        <option value="{{ maze.id }}">{{ maze.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="speed-slider">Speed: <span id="speed-value">50</span></label>
+                    <input type="range" id="speed-slider" min="1" max="100" value="50" step="1">
+                </div>
+
+                <div class="control-group audio-controls">
+                    <label>Sound</label>
+                    <div class="audio-row">
+                        <button id="btn-mute" class="btn btn-icon" title="Toggle sound">
+                            <svg id="icon-unmuted" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <path d="M15.54 8.46a5 5 0 010 7.07"/>
+                                <path d="M19.07 4.93a10 10 0 010 14.14"/>
+                            </svg>
+                            <svg id="icon-muted" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2" style="display:none">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <line x1="23" y1="9" x2="17" y2="15"/>
+                                <line x1="17" y1="9" x2="23" y2="15"/>
+                            </svg>
+                        </button>
+                        <input type="range" id="volume-slider" min="0" max="100" value="40" step="1" title="Volume">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Action buttons -->
+            <div class="controls-row actions-row">
+                <button id="btn-visualize" class="btn btn-primary">▶ Visualize</button>
+                <button id="btn-stop" class="btn btn-danger" disabled>■ Stop</button>
+                <button id="btn-clear-walls" class="btn btn-secondary">Clear Walls</button>
+                <button id="btn-reset" class="btn btn-secondary">Reset Grid</button>
+                <button id="btn-generate-maze" class="btn btn-accent">Generate Maze</button>
+            </div>
+        </div>
+
+        <!-- Algorithm Info Card -->
+        <div class="info-card" id="info-card">
+            <span class="info-name" id="info-name"></span>
+            <span class="info-badge" id="info-time"></span>
+            <span class="info-badge" id="info-space"></span>
+            <span class="info-desc" id="info-desc"></span>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item"><span class="swatch swatch-start"></span> Start</div>
+            <div class="legend-item"><span class="swatch swatch-end"></span> End</div>
+            <div class="legend-item"><span class="swatch swatch-wall"></span> Wall</div>
+            <div class="legend-item"><span class="swatch swatch-visited"></span> Visited</div>
+            <div class="legend-item"><span class="swatch swatch-frontier"></span> Frontier</div>
+            <div class="legend-item"><span class="swatch swatch-path"></span> Path</div>
+        </div>
+
+        <!-- Grid container -->
+        <div class="grid-wrapper">
+            <div id="grid" class="grid"></div>
+        </div>
+
+        <!-- Stats bar -->
+        <div class="stats-bar" id="stats-bar">
+            <span>Nodes visited: <strong id="stat-visited">0</strong></span>
+            <span>Path length: <strong id="stat-path">–</strong></span>
+            <span>Time: <strong id="stat-time">–</strong></span>
+        </div>
+    </div>
+
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

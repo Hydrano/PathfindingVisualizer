@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pathfinding Visualizer</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1 class="title">Pathfinding Visualizer</h1>
+            <p class="subtitle">Watch how search algorithms find the shortest path through obstacles</p>
+        </header>
+
+        <div class="controls">
+            <div class="controls-row">
+                <div class="control-group">
+                    <label for="algorithm-select">Algorithm</label>
+                    <select id="algorithm-select">
+                        <option value="dijkstra"  data-time="O(V + E log V)" data-space="O(V)" data-description="Explores nodes in order of increasing distance from the start. Guarantees the shortest path on weighted and unweighted graphs.">Dijkstra's Algorithm</option>
+                        <option value="astar"     data-time="O(E log V)"     data-space="O(V)" data-description="Uses Manhattan distance heuristic to guide the search toward the goal, visiting far fewer nodes than Dijkstra while still guaranteeing the shortest path.">A* Search</option>
+                        <option value="bfs"       data-time="O(V + E)"       data-space="O(V)" data-description="Explores equally in all directions. Guarantees the shortest path on unweighted grids. Expands in a perfect diamond shape.">Breadth-First Search</option>
+                        <option value="dfs"       data-time="O(V + E)"       data-space="O(V)" data-description="Explores as far as possible down one path before backtracking. Does NOT guarantee the shortest path. Creates a snake-like, erratic exploration pattern.">Depth-First Search</option>
+                        <option value="greedyBestFirst" data-time="O(E log V)" data-space="O(V)" data-description="Uses only the heuristic (Manhattan distance) to evaluate nodes, ignoring distance traveled. Shoots toward the target but easily gets trapped by concave walls.">Greedy Best-First</option>
+                        <option value="bidirectional"   data-time="O(V + E)"   data-space="O(V)" data-description="Runs two simultaneous BFS searches — one from Start, one from End — until they meet in the middle. Two expanding frontiers that collide.">Bidirectional BFS</option>
+                        <option value="jps"        data-time="O(E log V)" data-space="O(V)" data-description="An optimised A* for uniform grids. Skips symmetric paths by 'jumping' over straight lines until hitting a forced neighbour. Very few nodes are added to the open set.">Jump Point Search</option>
+                        <option value="idaStar"    data-time="O(b^d)"    data-space="O(d)" data-description="Uses DFS bounded by f-cost. If the target isn't found, increases the bound and restarts. Uses far less memory than A*. Repeatedly re-explores areas, reaching further each time.">IDA* (Iterative Deepening)</option>
+                        <option value="swarm"      data-time="O(E log V)" data-space="O(V)" data-description="A* with a heuristic weight W=2.5. Sacrifices the optimal shortest path guarantee for extreme speed. Aggressively swarms around walls toward the target.">Swarm (Weighted A*)</option>
+                        <option value="randomWalk" data-time="O(∞)"      data-space="O(V)" data-description="Randomly picks adjacent nodes until it accidentally hits the target. A drunken walk showing worst-case pathfinding. Does NOT guarantee the shortest path (or any path quickly).">Random Walk (Bogo)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="maze-select">Maze Type</label>
+                    <select id="maze-select">
+                        <option value="recursiveBacktracker">Recursive Backtracker (DFS)</option>
+                        <option value="randomizedPrims">Randomized Prim's</option>
+                        <option value="recursiveDivision">Recursive Division</option>
+                        <option value="cellularAutomata">Cellular Automata (Caves)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="speed-slider">Speed: <span id="speed-value">50</span></label>
+                    <input type="range" id="speed-slider" min="1" max="100" value="50" step="1">
+                </div>
+
+                <div class="control-group audio-controls">
+                    <label>Sound</label>
+                    <div class="audio-row">
+                        <button id="btn-mute" class="btn btn-icon" title="Toggle sound">
+                            <svg id="icon-unmuted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <path d="M15.54 8.46a5 5 0 010 7.07"/>
+                                <path d="M19.07 4.93a10 10 0 010 14.14"/>
+                            </svg>
+                            <svg id="icon-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <line x1="23" y1="9" x2="17" y2="15"/>
+                                <line x1="17" y1="9" x2="23" y2="15"/>
+                            </svg>
+                        </button>
+                        <input type="range" id="volume-slider" min="0" max="100" value="40" step="1" title="Volume">
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-row actions-row">
+                <button id="btn-visualize" class="btn btn-primary">▶ Visualize</button>
+                <button id="btn-stop" class="btn btn-danger" disabled>■ Stop</button>
+                <button id="btn-clear-walls" class="btn btn-secondary">Clear Walls</button>
+                <button id="btn-reset" class="btn btn-secondary">Reset Grid</button>
+                <button id="btn-generate-maze" class="btn btn-accent">Generate Maze</button>
+            </div>
+        </div>
+
+        <div class="info-card" id="info-card">
+            <span class="info-name" id="info-name"></span>
+            <span class="info-badge" id="info-time"></span>
+            <span class="info-badge" id="info-space"></span>
+            <span class="info-desc" id="info-desc"></span>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item"><span class="swatch swatch-start"></span> Start</div>
+            <div class="legend-item"><span class="swatch swatch-end"></span> End</div>
+            <div class="legend-item"><span class="swatch swatch-wall"></span> Wall</div>
+            <div class="legend-item"><span class="swatch swatch-visited"></span> Visited</div>
+            <div class="legend-item"><span class="swatch swatch-frontier"></span> Frontier</div>
+            <div class="legend-item"><span class="swatch swatch-path"></span> Path</div>
+        </div>
+
+        <div class="grid-wrapper">
+            <div id="grid" class="grid"></div>
+        </div>
+
+        <div class="stats-bar" id="stats-bar">
+            <span>Nodes visited: <strong id="stat-visited">0</strong></span>
+            <span>Path length: <strong id="stat-path">–</strong></span>
+            <span>Time: <strong id="stat-time">–</strong></span>
+        </div>
+    </div>
+
+    <script type="module" src="static/js/main.js"></script>
+</body>
+</html>
